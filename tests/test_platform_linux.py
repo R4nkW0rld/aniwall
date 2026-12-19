@@ -18,7 +18,13 @@ def _backend(tmp_path, desktops=("gnome",)):
     return LinuxBackend(prefix=tmp_path, desktops=desktops, env={})
 
 
-def _manifest_with_file(backend, tmp_path, relpath="cars/cyber & <night>.png", content=b"image-bytes"):
+def _manifest_with_file(backend, tmp_path, relpath=None, content=b"image-bytes"):
+    if relpath is None:
+        relpath = (
+            r"cars/cyber & night.png"
+            if os.name == "nt"
+            else "cars/cyber & <night>.png"
+        )
     destination = backend.install_root / relpath
     destination.parent.mkdir(parents=True, exist_ok=True)
     destination.write_bytes(content)

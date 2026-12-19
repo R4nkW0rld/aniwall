@@ -41,6 +41,17 @@ def test_create_windows_backend_with_prefix(tmp_path):
     assert "Wallpaper" in backend.install_root.parts
 
 
+def test_create_linux_backend_for_explicit_desktop_on_windows_host(tmp_path):
+    backend = create_backend(
+        prefix=tmp_path,
+        desktops=("gnome",),
+        system_name="Windows",
+    )
+    assert backend.platform_name == "linux"
+    assert backend.backend_id == "linux-gnome"
+    assert backend.install_root == tmp_path / "usr/share/backgrounds/universal-wallpaper-installer"
+
+
 def test_create_macos_backend_with_prefix(tmp_path):
     backend = create_backend(prefix=tmp_path, system_name="Darwin")
     assert backend.platform_name == "macos"

@@ -3,8 +3,20 @@ from __future__ import annotations
 import subprocess
 import tomllib
 from pathlib import Path
+import os
+from pathlib import PureWindowsPath
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def _bash_path(path: Path) -> str:
+    if os.name != "nt":
+        return str(path)
+    absolute = str(path.resolve()).replace("\\", "/")
+    drive = PureWindowsPath(absolute).drive
+    if drive:
+        return "/" + drive.rstrip(":").lower() + absolute[len(drive):]
+    return absolute
 
 
 def test_pyproject_version_matches_config():
@@ -62,7 +74,7 @@ def test_shell_scripts_parse():
     ]
     for script in scripts:
         completed = subprocess.run(
-            ["bash", "-n", str(ROOT / script)],
+            ["bash", "-n", _bash_path(ROOT / script)],
             capture_output=True,
             text=True,
             check=False,

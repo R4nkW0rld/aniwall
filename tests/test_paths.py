@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import pytest
+import os
+import stat
 
 from universal_wallpaper_installer.core.paths import (
     atomic_write_bytes,
@@ -63,4 +65,7 @@ def test_atomic_write_bytes_permissions(tmp_path):
     target = tmp_path / "file.bin"
     atomic_write_bytes(target, b"abc", mode=0o644)
     assert target.read_bytes() == b"abc"
-    assert target.stat().st_mode & 0o777 == 0o644
+    if os.name == "nt":
+        assert target.stat().st_mode & stat.S_IWRITE
+    else:
+        assert target.stat().st_mode & 0o777 == 0o644
