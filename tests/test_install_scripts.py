@@ -12,6 +12,8 @@ from pathlib import PureWindowsPath
 import pytest
 from PIL import Image
 
+from tests._shell import bash_executable
+
 ROOT = Path(__file__).resolve().parents[1]
 BASH_SCRIPT = ROOT / "scripts" / "install-wallpapers.sh"
 PS_SCRIPT = ROOT / "scripts" / "install-wallpapers.ps1"
@@ -60,7 +62,7 @@ def test_unix_install_script_installs_and_preserves_source(tmp_path):
 
     completed = subprocess.run(
         [
-            "bash",
+            bash_executable(),
             _bash_path(BASH_SCRIPT),
             _bash_path(source),
             "--prefix",
@@ -122,7 +124,7 @@ def test_unix_install_script_dry_run_writes_nothing(tmp_path):
     }
     completed = subprocess.run(
         [
-            "bash",
+            bash_executable(),
             _bash_path(BASH_SCRIPT),
             _bash_path(source),
             "--dry-run",
