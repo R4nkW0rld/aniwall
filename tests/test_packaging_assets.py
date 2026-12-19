@@ -6,6 +6,8 @@ from pathlib import Path
 import os
 from pathlib import PureWindowsPath
 
+from tests._shell import bash_executable
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -74,7 +76,7 @@ def test_shell_scripts_parse():
     ]
     for script in scripts:
         completed = subprocess.run(
-            ["bash", "-n", _bash_path(ROOT / script)],
+            [bash_executable(), "-n", _bash_path(ROOT / script)],
             capture_output=True,
             text=True,
             check=False,
