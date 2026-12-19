@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Universal Wallpaper Installer
+Comment=Install a local wallpaper collection system-wide
+Exec=universal-wallpaper-installer gui
+Icon=universal-wallpaper-installer
+Terminal=false
+Categories=Graphics;Settings;Utility;
+Keywords=wallpaper;desktop;background;collection;
+StartupNotify=true

@@ -1,0 +1,38 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "universal-wallpaper-installer"
+version = "1.0.0"
+description = "Install a local wallpaper collection system-wide on Linux, Windows, and macOS."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Universal Wallpaper Installer contributors" }]
+keywords = ["wallpaper", "linux", "windows", "macos", "pyside6"]
+dependencies = [
+  "Pillow>=10.0",
+  "PySide6>=6.6",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0",
+  "pytest-qt>=4.4",
+]
+
+[project.scripts]
+universal-wallpaper-installer = "universal_wallpaper_installer.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
