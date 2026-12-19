@@ -106,6 +106,8 @@ class WindowsBackend(PlatformBackend):
     def _create_junction(self) -> Artifact | None:
         # Only attempt real Windows junctions on a Windows host.  In test
         # prefixes we never fabricate a Windows-only filesystem object.
+        if self.prefix_root is not None:
+            return None
         if os.name != "nt":
             return None
         if self.junction_path.exists() or self.junction_path.is_symlink():

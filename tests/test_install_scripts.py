@@ -7,6 +7,7 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
+from pathlib import PureWindowsPath
 
 import pytest
 from PIL import Image
@@ -14,6 +15,16 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[1]
 BASH_SCRIPT = ROOT / "scripts" / "install-wallpapers.sh"
 PS_SCRIPT = ROOT / "scripts" / "install-wallpapers.ps1"
+
+
+def _bash_path(path: Path) -> str:
+    if os.name != "nt":
+        return str(path)
+    absolute = str(path.resolve()).replace("\\", "/")
+    drive = PureWindowsPath(absolute).drive
+    if drive:
+        return "/" + drive.rstrip(":").lower() + absolute[len(drive):]
+    return absolute
 
 
 def _image(path: Path, color=(10, 80, 120)) -> None:
@@ -44,16 +55,16 @@ def test_unix_install_script_installs_and_preserves_source(tmp_path):
     before = _hashes(source)
     prefix = tmp_path / "prefix"
     env = os.environ.copy()
-    env["PYTHON"] = sys.executable
+    env["PYTHON"] = _bash_path(Path(sys.executable)) if os.name == "nt" else sys.executable
     env.pop("PYTHONPATH", None)
 
     completed = subprocess.run(
         [
             "bash",
-            str(BASH_SCRIPT),
-            str(source),
+            _bash_path(BASH_SCRIPT),
+            _bash_path(source),
             "--prefix",
-            str(prefix),
+            _bash_path(prefix),
             "--desktop",
             "gnome",
             "--json",
@@ -105,15 +116,18 @@ def test_unix_install_script_dry_run_writes_nothing(tmp_path):
     source = tmp_path / "source"
     _image(source / "alpha.png")
     prefix = tmp_path / "prefix"
-    env = {**os.environ, "PYTHON": sys.executable}
+    env = {
+        **os.environ,
+        "PYTHON": _bash_path(Path(sys.executable)) if os.name == "nt" else sys.executable,
+    }
     completed = subprocess.run(
         [
             "bash",
-            str(BASH_SCRIPT),
-            str(source),
+            _bash_path(BASH_SCRIPT),
+            _bash_path(source),
             "--dry-run",
             "--prefix",
-            str(prefix),
+            _bash_path(prefix),
             "--json",
         ],
         cwd=ROOT,

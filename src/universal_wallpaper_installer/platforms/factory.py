@@ -34,6 +34,15 @@ def create_backend(
     install_root: Path | str | None = None,
 ) -> PlatformBackend:
     name = detect_platform_name(system_name)
+    # Prefix mode is used to simulate an explicitly selected target backend
+    # when tests or wrappers run on a different host OS.
+    if prefix is not None and desktops:
+        desktop_names = {
+            str(desktop).strip().lower()
+            for desktop in desktops
+        }
+        if desktop_names and desktop_names <= {"gnome", "cinnamon", "mate", "kde", "xfce"}:
+            name = "linux"
     if name == "linux":
         return LinuxBackend(
             prefix=prefix,
